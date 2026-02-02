@@ -1,0 +1,43 @@
+services:
+  spring-api:
+    container_name: spring-api-container
+    build:
+      context: .
+      dockerfile: spring.Dockerfile
+      args:
+        PROJECT_JAR: "SpringDocker-0.0.1-SNAPSHOT"
+    ports:
+      - "8080:8080"
+    networks:
+      - spring_network
+    depends_on:
+      - mysql
+    restart: always
+
+  mysql:
+    container_name: mysql_database
+    build:
+        context: .
+        dockerfile: mysql.Dockerfile
+    ports:
+      - "3306:3306"
+    networks:
+      - spring_network
+    volumes:
+      - ./mysql_volume:/var/lib/mysql
+    environment:
+        MYSQL_ROOT_PASSWORD: rootpassword
+        MYSQL_DATABASE: springdb
+        MYSQL_USER: fmartin
+        MYSQL_PASSWORD: Custom.2020
+    restart: always
+
+networks:
+  spring_network:
+    name: red_spring
+    driver: bridge
+    ipam:
+      driver: default
+
+volumes:
+  mysql_volume: {}
