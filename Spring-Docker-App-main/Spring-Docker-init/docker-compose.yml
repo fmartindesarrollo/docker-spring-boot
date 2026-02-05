@@ -8,17 +8,20 @@ services:
         PROJECT_JAR: "SpringDocker-0.0.1-SNAPSHOT"
     ports:
       - "8080:8080"
+    volumes:
+      - ./config_volume:/app/config
     networks:
       - spring_network
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     restart: always
 
   mysql:
     container_name: mysql_database
     build:
-        context: .
-        dockerfile: mysql.Dockerfile
+      context: .
+      dockerfile: mysql.Dockerfile
     ports:
       - "3306:3306"
     networks:
@@ -26,18 +29,21 @@ services:
     volumes:
       - ./mysql_volume:/var/lib/mysql
     environment:
-        MYSQL_ROOT_PASSWORD: rootpassword
-        MYSQL_DATABASE: springdb
-        MYSQL_USER: fmartin
-        MYSQL_PASSWORD: Custom.2020
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: springdb
+      MYSQL_USER: fmartin
+      MYSQL_PASSWORD: Custom.2020
     restart: always
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 10
 
 networks:
   spring_network:
     name: red_spring
     driver: bridge
-    ipam:
-      driver: default
 
 volumes:
   mysql_volume: {}
+  config_volume: {}
